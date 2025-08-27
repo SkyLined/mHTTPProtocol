@@ -20,3 +20,4 @@ tokenize
 traceback
 urllib
 weakref
+zlib
