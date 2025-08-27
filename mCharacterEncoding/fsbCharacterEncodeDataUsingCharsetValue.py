@@ -1,6 +1,7 @@
 from ..mExceptions import (
   cDataCannotBeEncodedWithCharsetException,
   cInvalidCharsetValueException,
+  cMissingCharsetValueException,
   cUnhandledCharsetValueException,
 );
 
@@ -14,7 +15,7 @@ def fsbCharacterEncodeDataUsingCharsetValue(
     try:
       return bytes(ord(sChar) for sChar in sData);
     except ValueError:
-      raise cDataCannotBeEncodedWithCharsetException(
+      raise cMissingCharsetValueException(
         "The data cannot be convert to bytes without a charset because it contains Unicode characters with code-points > 255.",
         sData = sData,
         sb0Charset = sb0Charset,
@@ -38,7 +39,7 @@ def fsbCharacterEncodeDataUsingCharsetValue(
   except UnicodeError as oException:
     raise cDataCannotBeEncodedWithCharsetException(
       "The data cannot be encoded with %s-encoded." % repr(sCharset),
-      sbData = sbData,
+      sData = sData,
       sb0Charset = sb0Charset,
     );
   return sbData;

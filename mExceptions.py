@@ -21,7 +21,24 @@ class cInvalidMessageException(cProtocolException):
   pass;
 
 ## CHARACTER ENCODING ##########################################################
-class cCharsetValueException(cProtocolException):
+class cCharsetValueException(Exception):
+  def __init__(oSelf,
+    sMessage: str,
+    *,
+    sbCharSetValue: bytes,
+  ):
+    oSelf.sMessage = sMessage;
+    oSelf.sbCharSetValue = sbCharSetValue;
+    Exception.__init__(oSelf, sMessage, sbCharSetValue);
+  
+  def fasDetails(oSelf) -> list[str]:
+    return ["sbCharSetValue: %s" % repr(oSelf.sbCharSetValue)[1:]];
+  def __str__(oSelf) -> str:
+    return "%s (%s)" % (oSelf.sMessage, ", ".join(oSelf.fasDetails()));
+  def __repr__(oSelf) -> str:
+    return "<%s.%s %s>" % (oSelf.__class__.__module__, oSelf.__class__.__name__, oSelf);
+
+class cMissingCharsetValueException(cCharsetValueException):
   pass;
 
 class cInvalidCharsetValueException(cCharsetValueException):
@@ -30,8 +47,7 @@ class cInvalidCharsetValueException(cCharsetValueException):
 class cUnhandledCharsetValueException(cCharsetValueException):
   pass;
 
-# En-/decoding errors have the same base class, but different subclasses.
-class cDataCodingWithCharsetException(cProtocolException):
+class cDataCannotBeDecodedWithCharsetException(cDataCodingWithCharsetException):
   def __init__(oSelf,
     sMessage: str,
     *,
@@ -39,18 +55,41 @@ class cDataCodingWithCharsetException(cProtocolException):
     sb0Charset: bytes | None,
   ):
     oSelf.sb0Charset = sb0Charset;
-    cProtocolException.__init__(oSelf, sMessage, sbData = sbData);
-
+    oSelf.sMessage = sMessage;
+    oSelf.sbData = sbData;
+    Exception.__init__(oSelf, sMessage, sbData);
+  
   def fasDetails(oSelf) -> list[str]:
-    return cProtocolException.fasDetails(oSelf) + [
+    return [
+      "sbData: %s" % repr(oSelf.sbData)[1:],
       "sb0Charset: %s" % repr(oSelf.sb0Charset)[1:] if oSelf.sb0Charset is not None else "None",
     ];
-
-class cDataCannotBeDecodedWithCharsetException(cDataCodingWithCharsetException):
-  pass;
+  def __str__(oSelf) -> str:
+    return "%s (%s)" % (oSelf.sMessage, ", ".join(oSelf.fasDetails()));
+  def __repr__(oSelf) -> str:
+    return "<%s.%s %s>" % (oSelf.__class__.__module__, oSelf.__class__.__name__, oSelf);
 
 class cDataCannotBeEncodedWithCharsetException(cDataCodingWithCharsetException):
-  pass;
+  def __init__(oSelf,
+    sMessage: str,
+    *,
+    sData: bytes,
+    sb0Charset: bytes | None,
+  ):
+    oSelf.sb0Charset = sb0Charset;
+    oSelf.sMessage = sMessage;
+    oSelf.sData = sData;
+    Exception.__init__(oSelf, sMessage, sData);
+  
+  def fasDetails(oSelf) -> list[str]:
+    return [
+      "sData: %s" % repr(oSelf.sData)[1:],
+      "sb0Charset: %s" % repr(oSelf.sb0Charset)[1:] if oSelf.sb0Charset is not None else "None",
+    ];
+  def __str__(oSelf) -> str:
+    return "%s (%s)" % (oSelf.sMessage, ", ".join(oSelf.fasDetails()));
+  def __repr__(oSelf) -> str:
+    return "<%s.%s %s>" % (oSelf.__class__.__module__, oSelf.__class__.__name__, oSelf);
 
 ## CHUNKED ENCODING ############################################################
 class cInvalidChunkedDataException(cProtocolException):
