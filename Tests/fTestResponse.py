@@ -1,6 +1,16 @@
 from mHTTPProtocol import cResponse, cHeader, cHeaders;
 
 def fTestResponse(bRunFullTests):
+  oResponseWithoutHeaders = cResponse(o0zHeaders = None);
+  assert oResponseWithoutHeaders.oHeaders.faoGet() == [];
+  assert cResponse().oHeaders.faoGet();
+  try:
+    cResponse(o0zHeaders = []);
+  except AssertionError:
+    pass;
+  else:
+    raise AssertionError("Expected an exception for invalid headers.");
+
   from mHTTPProtocol import (
     cInvalidCharsetValueException, cMissingCharsetValueException, cUnhandledCharsetValueException,
     cDataCannotBeDecodedWithCharsetException, cDataCannotBeEncodedWithCharsetException,

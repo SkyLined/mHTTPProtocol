@@ -90,7 +90,7 @@ class iMessage(object):
   ):
     fAssertTypes({
       "sbzVersion": (sbzVersion, bytes, zNotProvided),
-      "o0zHeaders": (o0zHeaders, cHeaders, zNotProvided),
+      "o0zHeaders": (o0zHeaders, cHeaders, None, zNotProvided),
       "sbBody": (sbBody, bytes, None),
     });
     sbBody = sbBody or b""; # Ensure we have a bytes object, not None.

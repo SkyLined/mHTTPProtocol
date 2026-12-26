@@ -1,6 +1,10 @@
 from mHTTPProtocol import cRequest, cHeader, cHeaders;
 
 def fTestRequest(bRunFullTests):
+  oRequestWithoutHeaders = cRequest(sbURL = b"/", o0zHeaders = None);
+  assert oRequestWithoutHeaders.oHeaders.faoGet() == [];
+  assert oRequestWithoutHeaders.fsbSerialize() == b"GET / HTTP/1.1\r\n\r\n";
+
   oRequest1 = cRequest(
     sbURL = b"http://example.com",
     sbzMethod = b"GET",
