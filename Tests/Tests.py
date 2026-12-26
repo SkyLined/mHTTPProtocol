@@ -38,10 +38,12 @@ try:
       def fStatus(*txArguments, **dxArguments):
         pass;
   
-  from fTestURL import fTestURL;
+  from fTestChunkedEncoding import fTestChunkedEncoding;
   from fTestCompression import fTestCompression;
+  from fTestJSONBody import fTestJSONBody;
   from fTestRequest import fTestRequest;
   from fTestResponse import fTestResponse;
+  from fTestURL import fTestURL;
   
   bRunFullTests = False;
   for sArgument in sys.argv[1:]:
@@ -61,11 +63,6 @@ try:
   fTestURL(bRunFullTests);
   oConsole.fOutput("+ Done.");
   
-  # Test compression/decompression
-  oConsole.fOutput("\u2500\u2500\u2500 Testing compression/decompression ", sPadding = "\u2500");
-  fTestCompression(bRunFullTests);
-  oConsole.fOutput("+ Done.");
-  
   # Test requests class
   oConsole.fOutput("\u2500\u2500\u2500 Testing cHTTPRequest ", sPadding = "\u2500");
   fTestRequest(bRunFullTests);
@@ -74,6 +71,21 @@ try:
   # Test response class
   oConsole.fOutput("\u2500\u2500\u2500 Testing cHTTPResponse ", sPadding = "\u2500");
   fTestResponse(bRunFullTests);
+  oConsole.fOutput("+ Done.");
+
+  # Test compression/decompression
+  oConsole.fOutput("\u2500\u2500\u2500 Testing compression/decompression ", sPadding = "\u2500");
+  fTestCompression(bRunFullTests);
+  oConsole.fOutput("+ Done.");
+
+  # Test chunked encoding
+  oConsole.fOutput("\u2500\u2500\u2500 Testing chunked encoding ", sPadding = "\u2500");
+  fTestChunkedEncoding(bRunFullTests);
+  oConsole.fOutput("+ Done.");
+
+  # Test JSON body
+  oConsole.fOutput("\u2500\u2500\u2500 Testing JSON body ", sPadding = "\u2500");
+  fTestJSONBody(bRunFullTests);
   oConsole.fOutput("+ Done.");
 
 except Exception as oException:

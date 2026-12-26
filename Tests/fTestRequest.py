@@ -1,14 +1,17 @@
-from mHTTPProtocol import cRequest, cHeader, cHeaders;
 
 def fTestRequest(bRunFullTests):
+  from mHTTPProtocol import cRequest, cHeader, cHeaders, cInvalidMessageException;
+
+  oRequestWithoutHeaders = cRequest(sbURL = b"/", o0zHeaders = None);
+  assert oRequestWithoutHeaders.oHeaders.faoGet() == [];
+  assert oRequestWithoutHeaders.fsbSerialize() == b"GET / HTTP/1.1\r\n\r\n";
+
   try:
     oRequest = cRequest(sbURL=b"http://example.com", sbzMethod=b"");
   except AssertionError:
     pass;
   else:
     raise AssertionError("Expected an exception for empty method.");
-
-  from mHTTPProtocol import cInvalidMessageException;
 
   for sRequestStartLine in [
     b"",     # empty
@@ -27,10 +30,6 @@ def fTestRequest(bRunFullTests):
   sbProcessedRequest = cRequest.foDeserialize(sbRequest).fsbSerialize();
   assert sbProcessedRequest == sbRequest, \
       f"Expected request to survive serialization and deserialization unchanged.\n{sbProcessedRequest!a}\n{sbProcessedRequest!a}";
-
-  oRequestWithoutHeaders = cRequest(sbURL = b"/", o0zHeaders = None);
-  assert oRequestWithoutHeaders.oHeaders.faoGet() == [];
-  assert oRequestWithoutHeaders.fsbSerialize() == b"GET / HTTP/1.1\r\n\r\n";
 
   oRequest1 = cRequest(
     sbURL = b"http://example.com",

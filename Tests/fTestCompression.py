@@ -8,9 +8,19 @@ def fTestCompression(bRunFullTests):
     fsbDecompressDataUsingCompressionTypes,
     ftxDecompressDataUsingExpectedCompressionTypesAndGetActualCompressionTypes,
   );
+  from mHTTPProtocol import cRequest, cUnhandledCompressionTypeValueException;
   
   sbData = bytes(x for x in range(0x100));
   
+  oRequest = cRequest(sbURL=b"http://example.com")
+  oRequest.oHeaders.foReplaceOrAddUniqueNameAndValue(b"Content-Encoding", b"unsupported");
+  try:
+    oRequest.fsbDecompressData(sbData);
+  except cUnhandledCompressionTypeValueException:
+    pass;
+  else:
+    raise AssertionError("Expected exception for unsupported compression type");
+
   for sbCompressionType in asbSupportedCompressionTypes:
     sbCompressedData = fsbCompressDataUsingCompressionType(
       sbData = sbData,
