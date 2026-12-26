@@ -132,20 +132,18 @@ gsbUsernameRegExp = (
     rb"[\w\-\.~!\$&'\(\)\*\+,;=]"     #     characters that do not need encoding
   rb"|"                               #   } or {
     rb"%[0-9A-F]{2}"                  #     percent-encoded character
-  rb")+"                              #   } at least once
+  rb")*"                              #   } zero or more times
 );
 grbUsername = re.compile(gsbUsernameRegExp); # sanity check
 
 # rfc3986 deprecates passwords but we offer backwards compatibility
 gsbPasswordRegExp = (
   rb"(?:"                               # treat as a single entity {
-    rb"\b"                              #   cannot be preceded by certain chars.
     rb"(?:"                             #   repeat {
       rb"[\w\-\.~!\$&'\(\)\*\+,;=]"     #     characters that do not need encoding
     rb"|"                               #   } or {
       rb"%[0-9A-F]{2}"                  #     percent-encoded character
     rb")*"                              #   } any number of times
-    rb"\b"                              #   cannot be followed by certain chars.
   rb")"                                 # }
 );
 grbPassword = re.compile(gsbPasswordRegExp); # sanity check
@@ -503,7 +501,7 @@ class cURL(object):
   def s0Username(oSelf,
     s0Username: str | None,
   ):
-    oSelf.__sb0Username = fsbURLEncode(sUsername);
+    oSelf.__sb0Username = fsbURLEncode(s0Username).replace(b"/", b"%2F") if s0Username is not None else None;
   
   ### Password #################################################################
   # password getter and setter
@@ -526,7 +524,7 @@ class cURL(object):
   def s0Password(oSelf,
     s0Password: str | None,
   ):
-    oSelf.__sb0Password = fsbURLEncode(sPassword);
+    oSelf.__sb0Password = fsbURLEncode(s0Password).replace(b"/", b"%2F") if s0Password is not None else None;
   
   ### Host #####################################################################
   @property
@@ -550,10 +548,10 @@ class cURL(object):
     return oSelf.__u0PortNumber;
   @uPortNumber.setter
   def uPortNumber(oSelf,
-    uPortNumber: int = None,
+    uPortNumber: int,
   ):
-    assert isinstance(u0PortNumber, int) and 0 <= u0PortNumber <= 0xFFFF, \
-        "uPortNumber an int in range [0-65,535], not %s" % repr(u0PortNumber);
+    assert isinstance(uPortNumber, int) and 0 <= uPortNumber <= 0xFFFF, \
+        "uPortNumber must be an int in range [0-65,535], not %s" % repr(uPortNumber);
     oSelf.__u0PortNumber = uPortNumber;
   @u0PortNumber.setter
   def u0PortNumber(oSelf,
