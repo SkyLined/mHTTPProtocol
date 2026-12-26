@@ -21,7 +21,7 @@ class cInvalidMessageException(cProtocolException):
   pass;
 
 ## CHARACTER ENCODING ##########################################################
-class cCharsetValueException(Exception):
+class cCharsetValueException(cProtocolException):
   def __init__(oSelf,
     sMessage: str,
     *,
@@ -47,7 +47,7 @@ class cInvalidCharsetValueException(cCharsetValueException):
 class cUnhandledCharsetValueException(cCharsetValueException):
   pass;
 
-class cDataCannotBeDecodedWithCharsetException(cDataCodingWithCharsetException):
+class cDataCannotBeDecodedWithCharsetException(cCharsetValueException):
   def __init__(oSelf,
     sMessage: str,
     *,
@@ -69,7 +69,7 @@ class cDataCannotBeDecodedWithCharsetException(cDataCodingWithCharsetException):
   def __repr__(oSelf) -> str:
     return "<%s.%s %s>" % (oSelf.__class__.__module__, oSelf.__class__.__name__, oSelf);
 
-class cDataCannotBeEncodedWithCharsetException(cDataCodingWithCharsetException):
+class cDataCannotBeEncodedWithCharsetException(cCharsetValueException):
   def __init__(oSelf,
     sMessage: str,
     *,
