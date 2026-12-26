@@ -48,6 +48,29 @@ def fTestURL(bRunFullTests):
     oParsedURL = cURL.foFromBytesString(b"https://" + oURL.sbAuthority + b"/");
     assert (oParsedURL.s0Username, oParsedURL.s0Password) == (sUsername, s0Password);
 
+  for (sbFullURL, sbSafeURL) in (
+    (b"https://example.test/path", b"https://example.test/path"),
+    (b"https://user@example.test/", b"https://example.test/"),
+    (b"https://user:@example.test/", b"https://example.test/"),
+    (b"https://:pass@example.test/", b"https://example.test/"),
+    (b"https://@example.test/", b"https://example.test/"),
+    (b"https://u%2Fname:p%40ss@example.test:8443/path?q=1#frag", b"https://example.test:8443/path?q=1#frag"),
+    (b"https://user:pass@[::1]:8443/path", b"https://[::1]:8443/path"),
+  ):
+    oURL = cURL.foFromBytesString(sbFullURL);
+    assert oURL.sbAbsolute == sbSafeURL;
+    assert oURL.fsbSerialize() == sbSafeURL;
+    assert oURL.fsSerialize() == sbSafeURL.decode("ascii");
+    assert oURL.fsbSerializeWithUserInfo() == sbFullURL;
+    assert oURL.fsSerializeWithUserInfo() == sbFullURL.decode("ascii");
+    oParsedURL = cURL.foFromBytesString(oURL.fsbSerializeWithUserInfo());
+    assert (oParsedURL.s0Username, oParsedURL.s0Password) == (oURL.s0Username, oURL.s0Password);
+
+  oURL = cURL(sbProtocol = b"https", sbHost = b"example.test", s0Password = "pass");
+  assert oURL.fsbSerializeWithUserInfo() == b"https://:pass@example.test/";
+  oParsedURL = cURL.foFromBytesString(oURL.fsbSerializeWithUserInfo());
+  assert oParsedURL.s0Username == "" and oParsedURL.s0Password == "pass";
+
   for sbProtocol in [b"http", b"https"]:
     assert grbProtocol.match(sbProtocol), \
         "grbHostInURL does not match %s" % repr(sbProtocol);

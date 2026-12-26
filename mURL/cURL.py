@@ -732,11 +732,17 @@ class cURL(object):
   def sbAbsolute(oSelf) -> bytes:
     return oSelf.sbBase + oSelf.sbRelative;
 
-  def fsbSerialize(oSelf) -> str:
+  def fsbSerialize(oSelf) -> bytes:
     return oSelf.sbAbsolute;
 
   def fsSerialize(oSelf) -> str:
     return str(oSelf.fsbSerialize(), 'ascii', 'strict');
+
+  def fsbSerializeWithUserInfo(oSelf) -> bytes:
+    return b"%s://%s%s" % (oSelf.__sbProtocol, oSelf.sbAuthority, oSelf.sbRelative);
+
+  def fsSerializeWithUserInfo(oSelf) -> str:
+    return str(oSelf.fsbSerializeWithUserInfo(), 'ascii', 'strict');
   
   def fbIsValid(oSelf) -> bool:
     # returns true as long as the serialized URL is technically valid, even
