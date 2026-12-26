@@ -115,43 +115,48 @@ class iNamedValue(object):
   ## SEMI-COLON SEPARATED PARAMETERS PAIRS #####################################
   @property
   def atsbParameterName_and_sb0Value(oSelf,
-  ) -> tuple[bytes, bytes | None]:
+  ) -> list[tuple[bytes, bytes | None]]:
     atsbName_and_sb0Value = [];
     iParametersStartIndex = oSelf.sbValue.find(b";");
     if iParametersStartIndex != -1:
-      asUnparsedData = oSelf.sbValue[iParametersStartIndex + 1:].strip();
-      while asUnparsedData:
+      sbUnparsedData = oSelf.sbValue[iParametersStartIndex + 1:].strip();
+      while sbUnparsedData:
         iNameEndIndex = 0;
-        while iNameEndIndex < len(asUnparsedData) and asUnparsedData[iNameEndIndex] not in b"=;":
+        while iNameEndIndex < len(sbUnparsedData) and sbUnparsedData[iNameEndIndex] not in b"=;":
           iNameEndIndex += 1;
-        bHasValue = asUnparsedData[iNameEndIndex:1] == "=";
-        sbName = asUnparsedData[:iNameEndIndex].strip();
-        asUnparsedData = asUnparsedData[iNameEndIndex + 1:].strip();
-        if bHasValue:
-          if asUnparsedData[:1] == '"':
-            # quoted string; remove escapes and look for end.
-            sbValue = b"";
-            asUnparsedData = asUnparsedData[1:];
-            while asUnparsedData and asUnparsedData[0] != '"':
-              if asUnparsedData[0] == "\\":
-                # escaped character; skip the backslash
-                sbValue += asUnparsedData[1:1];
-                asUnparsedData = asUnparsedData[2:];
+        sbName = sbUnparsedData[:iNameEndIndex].strip();
+        sbUnparsedData = sbUnparsedData[iNameEndIndex:];
+        sb0Value = None;
+        if sbUnparsedData.startswith(b"="):
+          sbUnparsedData = sbUnparsedData[1:].lstrip();
+          if sbUnparsedData.startswith(b'"'):
+            sb0Value = b"";
+            sbUnparsedData = sbUnparsedData[1:];
+            while sbUnparsedData and not sbUnparsedData.startswith(b'"'):
+              if sbUnparsedData.startswith(b"\\"):
+                if len(sbUnparsedData) < 2:
+                  raise oSelf.cInvalidDataException("Incomplete quoted parameter escape.", sbData = oSelf.sbValue);
+                sb0Value += sbUnparsedData[1:2];
+                sbUnparsedData = sbUnparsedData[2:];
               else:
-                sbValue += asUnparsedData[0];
-                asUnparsedData = asUnparsedData[1:];
-            asUnparsedData = asUnparsedData[1:];  # skip the closing quote
+                sb0Value += sbUnparsedData[:1];
+                sbUnparsedData = sbUnparsedData[1:];
+            if not sbUnparsedData:
+              raise oSelf.cInvalidDataException("Unterminated quoted parameter.", sbData = oSelf.sbValue);
+            sbUnparsedData = sbUnparsedData[1:].lstrip();
           else:
-            iValueEndIndex = asUnparsedData.find(b";");
+            iValueEndIndex = sbUnparsedData.find(b";");
             if iValueEndIndex == -1:
-              sb0Value = asUnparsedData.strip();
-              asUnparsedData = b"";
+              sb0Value = sbUnparsedData.strip();
+              sbUnparsedData = b"";
             else:
-              sb0Value = asUnparsedData[:iValueEndIndex].strip();
-              asUnparsedData = asUnparsedData[iValueEndIndex + 1:].strip();
-        else:
-          sb0Value = None;
+              sb0Value = sbUnparsedData[:iValueEndIndex].strip();
+              sbUnparsedData = sbUnparsedData[iValueEndIndex:];
         atsbName_and_sb0Value.append((sbName, sb0Value));
+        if sbUnparsedData:
+          if not sbUnparsedData.startswith(b";"):
+            raise oSelf.cInvalidDataException("Unexpected data after quoted parameter.", sbData = oSelf.sbValue);
+          sbUnparsedData = sbUnparsedData[1:].lstrip();
     return atsbName_and_sb0Value;
   
   def fsb0GetParameterValueForNormalizedName(oSelf,

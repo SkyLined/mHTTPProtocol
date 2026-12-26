@@ -750,8 +750,8 @@ class iMessage(object):
     });
     sbHeaderValue = (
       sbMediaType +
-      b"; charset=%s" % sb0Charset if sb0Charset else b"" +
-      b"; boundary=%s" % sb0Boundary if sb0Boundary else b""
+      (b"; charset=%s" % sb0Charset if sb0Charset else b"") +
+      (b"; boundary=%s" % sb0Boundary if sb0Boundary else b"")
     );
     oSelf.oHeaders.foReplaceOrAddUniqueNameAndValue(
       b"Content-Type",

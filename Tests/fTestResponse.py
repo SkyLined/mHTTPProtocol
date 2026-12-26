@@ -1,6 +1,68 @@
 from mHTTPProtocol import cResponse, cHeader, cHeaders;
 
 def fTestResponse(bRunFullTests):
+  from mHTTPProtocol import cInvalidHeaderException;
+
+  for sb0Charset, sb0Boundary, sbExpectedValue in [
+    (None, None, b"text/plain"),
+    (b"utf-8", None, b"text/plain; charset=utf-8"),
+    (None, b"example", b"text/plain; boundary=example"),
+    (b"utf-8", b"example", b"text/plain; charset=utf-8; boundary=example"),
+    (b"", b"", b"text/plain"),
+  ]:
+    oResponse = cResponse();
+    oResponse.fSetContentTypeHeader(
+      b"text/plain",
+      sb0Charset = sb0Charset,
+      sb0Boundary = sb0Boundary,
+    );
+    asbContentTypeLines = [
+      sbLine for sbLine in oResponse.fsbSerialize().split(b"\r\n")
+      if sbLine.lower().startswith(b"content-type:")
+    ];
+    assert asbContentTypeLines == [b"Content-Type: " + sbExpectedValue], \
+        "Unexpected Content-Type header: %r" % (asbContentTypeLines,);
+    assert oResponse.sb0Charset == (sb0Charset or None);
+    assert oResponse.sb0Boundary == (sb0Boundary or None);
+
+  oHeader = cHeader(b"Content-Type", b'text/plain; CHARSET="utf-8"; boundary="a;b\\\\c\\"d"; flag');
+  assert oHeader.atsbParameterName_and_sb0Value == [
+    (b"CHARSET", b"utf-8"), (b"boundary", b'a;b\\c"d'), (b"flag", None),
+  ];
+  assert oHeader.fsb0GetParameterValueForNormalizedName(b"charset") == b"utf-8";
+  assert cHeader(b"X-Test", b"value; flag; charset=utf-8").atsbParameterName_and_sb0Value == [
+    (b"flag", None), (b"charset", b"utf-8"),
+  ];
+  for sbValue in (b'value; charset="unterminated', b'value; charset="escape\\', b'value; charset="utf-8"junk'):
+    try:
+      cHeader(b"Content-Type", sbValue).atsbParameterName_and_sb0Value;
+    except cInvalidHeaderException:
+      pass;
+    else:
+      raise AssertionError("Expected invalid header for %r" % sbValue);
+  oResponse = cResponse(o0zHeaders = cHeaders([oHeader]), sbBody = b"caf\xc3\xa9");
+  assert oResponse.fsGetDecodedAndDecompressedBody() == "caf\u00e9";
+  oResponse = cResponse(o0zHeaders = cHeaders([
+    cHeader(b"content-type", b"application/json"),
+    cHeader(b"X-Test", b"unchanged"),
+  ]));
+  for sbMediaType, sb0Charset, sbExpectedValue in [
+    (b"text/plain", b"utf-8", b"text/plain; charset=utf-8"),
+    (b"text/plain", b"utf-8", b"text/plain; charset=utf-8"),
+    (b"text/html", None, b"text/html"),
+  ]:
+    oResponse.fSetContentTypeHeader(sbMediaType, sb0Charset = sb0Charset);
+    aoContentTypeHeaders = oResponse.oHeaders.faoGetForNormalizedName(b"Content-Type");
+    assert len(aoContentTypeHeaders) == 1;
+    assert aoContentTypeHeaders[0].sbValue == sbExpectedValue;
+    assert oResponse.sb0MediaType == sbMediaType;
+  oResponse.oHeaders.foAddNameAndValue(b"CONTENT-TYPE", b"application/xml");
+  oResponse.fSetContentTypeHeader(b"application/octet-stream");
+  aoContentTypeHeaders = oResponse.oHeaders.faoGetForNormalizedName(b"Content-Type");
+  assert len(aoContentTypeHeaders) == 1;
+  assert aoContentTypeHeaders[0].sbValue == b"application/octet-stream";
+  assert oResponse.oHeaders.faoGetForNormalizedName(b"X-Test")[0].sbValue == b"unchanged";
+
   oHeaders = cHeaders();
   oAddedHeader = oHeaders.foReplaceOrAddUniqueNameAndValue(b"X-Test", b"first");
   assert oHeaders.faoGet() == [oAddedHeader];
