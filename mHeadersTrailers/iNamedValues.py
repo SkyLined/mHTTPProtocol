@@ -219,32 +219,7 @@ class iNamedValues(object):
     sbName: bytes,
     sbValue: bytes,
   ) -> iNamedValue:
-    sbNormalizedValue = fsbNormalize(sbValue);
-    aoExistingNamedValues = oSelf.faoGetForNormalizedName(sbName);
-    o0FoundNamedValue = None;
-    for oNamedValue in aoExistingNamedValues:
-      if oNamedValue.sbNormalizedValue == sbNormalizedValue:
-        if o0FoundNamedValue is not None:
-          fShowDebugOutput("Removed named value %s: %s." % (
-            repr(oNamedValue.sbName)[1:],
-            repr(oNamedValue.sbValue)[1:],
-          ));
-          oSelf.fRemoveNamedValue(oNamedValue);
-        else:
-          o0FoundNamedValue = oNamedValue;
-          if oNamedValue.sbValue != sbValue:
-            oNamedValue.sbValue = sbValue;
-            fShowDebugOutput("Updated NamedValue %s: %s." % (
-              repr(oNamedValue.sbName)[1:],
-              repr(oNamedValue.sbValue)[1:],
-            ));
-          else:
-            fShowDebugOutput("Found NamedValue %s: %s." % (
-              repr(oNamedValue.sbName)[1:],
-              repr(oNamedValue.sbValue)[1:],
-            ));
-    if o0FoundNamedValue:
-      return o0FoundNamedValue;
+    oSelf.fbRemoveForNormalizedName(sbName);
     oNamedValue = oSelf.cNamedValueClass(sbName, sbValue);
     oSelf.fAdd(oNamedValue);
     fShowDebugOutput("Added named value %s: %s." % (

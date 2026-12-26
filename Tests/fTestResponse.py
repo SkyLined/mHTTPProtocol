@@ -1,6 +1,42 @@
 from mHTTPProtocol import cResponse, cHeader, cHeaders;
 
 def fTestResponse(bRunFullTests):
+  oHeaders = cHeaders();
+  oAddedHeader = oHeaders.foReplaceOrAddUniqueNameAndValue(b"X-Test", b"first");
+  assert oHeaders.faoGet() == [oAddedHeader];
+  assert oAddedHeader.sbName == b"X-Test" and oAddedHeader.sbValue == b"first";
+  oOtherHeader = oHeaders.foAddNameAndValue(b"Other", b"unchanged");
+  oReplacementHeader = oHeaders.foReplaceOrAddUniqueNameAndValue(b"x-test", b"first");
+  assert oReplacementHeader is not oAddedHeader;
+  assert oHeaders.faoGet() == [oOtherHeader, oReplacementHeader];
+  assert oReplacementHeader.sbName == b"x-test" and oReplacementHeader.sbValue == b"first";
+  oHeaders.foAddNameAndValue(b"x-test", b"first");
+  oAnotherHeader = oHeaders.foAddNameAndValue(b"Another", b"also unchanged");
+  oHeaders.foAddNameAndValue(b"X-TEST", b"different");
+  oUpdatedHeader = oHeaders.foReplaceOrAddUniqueNameAndValue(b"X-Test", b"updated");
+  assert oUpdatedHeader is not oReplacementHeader;
+  assert oHeaders.faoGet() == [oOtherHeader, oAnotherHeader, oUpdatedHeader];
+  assert oUpdatedHeader.sbName == b"X-Test" and oUpdatedHeader.sbValue == b"updated";
+
+  oResponse = cResponse(
+    o0zHeaders = cHeaders([
+      cHeader(b"content-length", b"100"),
+      cHeader(b"CONTENT-LENGTH", b"200"),
+      cHeader(b"X-Test", b"unchanged"),
+    ]),
+    sbBody = b"initial",
+    bSetContentLengthHeader = True,
+  );
+  assert [oHeader.sbValue for oHeader in oResponse.oHeaders.faoGetForNormalizedName(b"Content-Length")] == [b"7"];
+  for sbBody in [b"initial", b"a longer body", b""]:
+    oResponse.fSetBody(sbBody, bSetContentLengthHeader = True);
+    aoContentLengthHeaders = oResponse.oHeaders.faoGetForNormalizedName(b"Content-Length");
+    assert len(aoContentLengthHeaders) == 1;
+    assert aoContentLengthHeaders[0].sbValue == b"%d" % len(sbBody);
+    assert oResponse.oHeaders.fu0GetContentLength() == len(sbBody);
+    assert oResponse.fsbSerialize().endswith(b"\r\n\r\n" + sbBody);
+  assert oResponse.oHeaders.faoGetForNormalizedName(b"X-Test")[0].sbValue == b"unchanged";
+
   from mHTTPProtocol import cInvalidMessageException;
 
   for sResponseStartLine in [
