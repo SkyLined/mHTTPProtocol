@@ -38,6 +38,7 @@ try:
       def fStatus(*txArguments, **dxArguments):
         pass;
   
+  from fTestAuthentication import fTestAuthentication;
   from fTestChunkedEncoding import fTestChunkedEncoding;
   from fTestCompression import fTestCompression;
   from fTestJSONBody import fTestJSONBody;
@@ -76,6 +77,11 @@ try:
   # Test compression/decompression
   oConsole.fOutput("\u2500\u2500\u2500 Testing compression/decompression ", sPadding = "\u2500");
   fTestCompression(bRunFullTests);
+  oConsole.fOutput("+ Done.");
+
+  # Test authentication
+  oConsole.fOutput("\u2500\u2500\u2500 Testing authentication ", sPadding = "\u2500");
+  fTestAuthentication(bRunFullTests);
   oConsole.fOutput("+ Done.");
 
   # Test chunked encoding
