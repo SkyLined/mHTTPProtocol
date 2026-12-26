@@ -1,6 +1,26 @@
 from mHTTPProtocol import cRequest, cHeader, cHeaders;
 
 def fTestRequest(bRunFullTests):
+  from mHTTPProtocol import cInvalidMessageException;
+
+  for sRequestStartLine in [
+    b"",     # empty
+    b"GET",  # missing URL and version
+    b"GET /",  # missing version
+    b"GET  HTTP/1.1",     # missing URL
+  ]:
+    try:
+      cRequest.fdxDeserializeStartLine(sRequestStartLine);
+    except cInvalidMessageException:
+      pass;
+    else:
+      raise AssertionError(f"Expected exception when parsing request start line: {sRequestStartLine}");
+
+  sbRequest = b"GET / HTTP/1.1\r\n\r\n";
+  sbProcessedRequest = cRequest.foDeserialize(sbRequest).fsbSerialize();
+  assert sbProcessedRequest == sbRequest, \
+      f"Expected request to survive serialization and deserialization unchanged.\n{sbProcessedRequest!a}\n{sbProcessedRequest!a}";
+
   oRequestWithoutHeaders = cRequest(sbURL = b"/", o0zHeaders = None);
   assert oRequestWithoutHeaders.oHeaders.faoGet() == [];
   assert oRequestWithoutHeaders.fsbSerialize() == b"GET / HTTP/1.1\r\n\r\n";

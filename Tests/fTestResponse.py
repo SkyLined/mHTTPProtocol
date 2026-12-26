@@ -1,6 +1,27 @@
 from mHTTPProtocol import cResponse, cHeader, cHeaders;
 
 def fTestResponse(bRunFullTests):
+  from mHTTPProtocol import cInvalidMessageException;
+
+  for sResponseStartLine in [
+    b"",     # empty
+    b"HTTP/1.0",  # missing response code and status message
+    b" 200",  # missing HTTP version and status message
+    b"XYZ/1.0 200 Ok",  # Invalid protocol
+    b"HTTP/1.0 XYZ Ok",  # Invalid response code
+  ]:
+    try:
+      cResponse.fdxDeserializeStartLine(sResponseStartLine);
+    except cInvalidMessageException:
+      pass;
+    else:
+      raise AssertionError(f"Expected exception when parsing response start line: {sResponseStartLine}");
+
+  sbResponse = b"HTTP/1.1 200 OK\r\n\r\n";
+  sbProcessedResponse = cResponse.foDeserialize(sbResponse).fsbSerialize();
+  assert sbProcessedResponse == sbResponse, \
+      f"Expected response to survive serialization and deserialization unchanged.\nExpected: {sbResponse!a}\nActual: {sbProcessedResponse!a}";
+
   oResponseWithoutHeaders = cResponse(o0zHeaders = None);
   assert oResponseWithoutHeaders.oHeaders.faoGet() == [];
   assert cResponse().oHeaders.faoGet();

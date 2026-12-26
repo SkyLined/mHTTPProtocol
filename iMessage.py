@@ -64,11 +64,10 @@ class iMessage(object):
     # Deserialize the start line based on the type of message (request/response)
     dxConstructorArguments = cClass.fdxDeserializeStartLine(
       sbStartLine,
-      bStrictErrorChecking = bStrictErrorChecking,
     );
     # Deserialize the headers:
     dxConstructorArguments["o0zHeaders"] = cHeaders.foDeserializeLines(
-      asbHeadersLines,
+      asbHeaderLines,
     );
     dxConstructorArguments["sbBody"] = sbBody;
     return cClass(**dxConstructorArguments);
