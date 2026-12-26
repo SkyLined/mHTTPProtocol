@@ -7,7 +7,7 @@ from ..mExceptions import (
 
 def fsbCharacterEncodeDataUsingCharsetValue(
   *,
-  sData: bytes,
+  sData: str,
   sb0Charset: bytes | None,
 ) -> bytes:
   if not sb0Charset:
@@ -22,11 +22,11 @@ def fsbCharacterEncodeDataUsingCharsetValue(
       );
   # Make sure the charset is a valid ASCII string.
   try:
-    sCharset = str(sbCharset, "ascii", "strict");
+    sCharset = str(sb0Charset, "ascii", "strict");
   except UnicodeError as oException:
     raise cInvalidCharsetValueException(
-      "The charset %s is invalid." % repr(sbCharset)[1:],
-      sbCharset = sbCharset,
+      "The charset %s is invalid." % repr(sb0Charset)[1:],
+      sbCharSetValue = sb0Charset,
     );
   # Encode the data using the charset.
   try:
@@ -34,7 +34,7 @@ def fsbCharacterEncodeDataUsingCharsetValue(
   except LookupError as oException:
     raise cUnhandledCharsetValueException(
       "The charset %s is unhandled." % repr(sCharset),
-      sbCharset = sbCharset,
+      sbCharSetValue = sb0Charset,
     );
   except UnicodeError as oException:
     raise cDataCannotBeEncodedWithCharsetException(

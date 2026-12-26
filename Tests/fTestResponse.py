@@ -1,6 +1,43 @@
 from mHTTPProtocol import cResponse, cHeader, cHeaders;
 
 def fTestResponse(bRunFullTests):
+  from mHTTPProtocol import (
+    cInvalidCharsetValueException, cMissingCharsetValueException, cUnhandledCharsetValueException,
+    cDataCannotBeDecodedWithCharsetException, cDataCannotBeEncodedWithCharsetException,
+    fsCharacterDecodeDataUsingCharsetValue, fsbCharacterEncodeDataUsingCharsetValue,
+  );
+
+  assert fsCharacterDecodeDataUsingCharsetValue(sbData = b"\xff", sb0Charset = None) == "\u00ff";
+  assert fsbCharacterEncodeDataUsingCharsetValue(sData = "caf\u00e9", sb0Charset = b"utf-8") == b"caf\xc3\xa9";
+  for sbData, sbCharset, cExpectedException in [
+    (b"data", b"\xff", cInvalidCharsetValueException),
+    (b"data", b"not-a-real-charset", cUnhandledCharsetValueException),
+    (b"\xff", b"utf-8", cDataCannotBeDecodedWithCharsetException),
+  ]:
+    try:
+      fsCharacterDecodeDataUsingCharsetValue(sbData = sbData, sb0Charset = sbCharset);
+    except cExpectedException:
+      pass;
+    else:
+      raise AssertionError("Expected %s for charset %r" % (cExpectedException.__name__, sbCharset));
+  for sData, sbCharset, cExpectedException in [
+    ("data", b"\xff", cInvalidCharsetValueException),
+    ("data", b"not-a-real-charset", cUnhandledCharsetValueException),
+    ("\u00e9", b"ascii", cDataCannotBeEncodedWithCharsetException),
+  ]:
+    try:
+      fsbCharacterEncodeDataUsingCharsetValue(sData = sData, sb0Charset = sbCharset);
+    except cExpectedException:
+      pass;
+    else:
+      raise AssertionError("Expected %s for charset %r" % (cExpectedException.__name__, sbCharset));
+  try:
+    fsbCharacterEncodeDataUsingCharsetValue(sData = "\u0100", sb0Charset = None);
+  except cMissingCharsetValueException as oException:
+    assert oException.sData == "\u0100" and oException.sb0Charset is None;
+  else:
+    raise AssertionError("Expected an exception when encoding without a charset");
+
   
   for oRequest in [
     cResponse(

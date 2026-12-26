@@ -19,7 +19,7 @@ def fsCharacterDecodeDataUsingCharsetValue(
   except UnicodeError as oException:
     raise cInvalidCharsetValueException(
       "The charset %s is invalid." % repr(sbCharset)[1:],
-      sbCharset = sbCharset,
+      sbCharSetValue = sbCharset,
     );
   # Decode the data using the charset.
   try:
@@ -27,7 +27,7 @@ def fsCharacterDecodeDataUsingCharsetValue(
   except LookupError as oException:
     raise cUnhandledCharsetValueException(
       "The charset %s is unknown." % repr(sCharset),
-      sbCharset = sb0Charset,
+      sbCharSetValue = sb0Charset,
     );
   except UnicodeError as oException:
     raise cDataCannotBeDecodedWithCharsetException(
@@ -35,4 +35,4 @@ def fsCharacterDecodeDataUsingCharsetValue(
       sbData = sbData,
       sb0Charset = sb0Charset,
     );
-  return sbData;
+  return sData;

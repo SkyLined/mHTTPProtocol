@@ -38,9 +38,6 @@ class cCharsetValueException(cProtocolException):
   def __repr__(oSelf) -> str:
     return "<%s.%s %s>" % (oSelf.__class__.__module__, oSelf.__class__.__name__, oSelf);
 
-class cMissingCharsetValueException(cCharsetValueException):
-  pass;
-
 class cInvalidCharsetValueException(cCharsetValueException):
   pass;
 
@@ -90,6 +87,9 @@ class cDataCannotBeEncodedWithCharsetException(cCharsetValueException):
     return "%s (%s)" % (oSelf.sMessage, ", ".join(oSelf.fasDetails()));
   def __repr__(oSelf) -> str:
     return "<%s.%s %s>" % (oSelf.__class__.__module__, oSelf.__class__.__name__, oSelf);
+
+class cMissingCharsetValueException(cDataCannotBeEncodedWithCharsetException):
+  pass;
 
 ## CHUNKED ENCODING ############################################################
 class cInvalidChunkedDataException(cProtocolException):
