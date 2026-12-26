@@ -1,6 +1,13 @@
 from mHTTPProtocol import cRequest, cHeader, cHeaders;
 
 def fTestRequest(bRunFullTests):
+  try:
+    oRequest = cRequest(sbURL=b"http://example.com", sbzMethod=b"");
+  except AssertionError:
+    pass;
+  else:
+    raise AssertionError("Expected an exception for empty method.");
+
   from mHTTPProtocol import cInvalidMessageException;
 
   for sRequestStartLine in [

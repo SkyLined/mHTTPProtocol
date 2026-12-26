@@ -96,6 +96,8 @@ class cRequest(iMessage):
     iMessage.__init__(oSelf, **dxMessageConstructorArguments);
     oSelf.__sbURL = sbURL;
     oSelf.__sbMethod = fxGetFirstProvidedValue(sbzMethod, b"POST" if len(oSelf.sbBody) > 0 else b"GET");
+    assert len(oSelf.__sbMethod) > 0, \
+        "The HTTP method must not be empty.";
   
   @property
   def sbURL(oSelf) -> bytes:
